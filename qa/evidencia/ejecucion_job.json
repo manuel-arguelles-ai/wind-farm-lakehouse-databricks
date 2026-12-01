@@ -1,0 +1,220 @@
+{
+  "orquestador": "wind-lakehouse-orchestrator",
+  "run_id": 1016727117686345,
+  "disparado_por": "Azure Data Factory (pipeline pl_wind_ingest)",
+  "resultado": "SUCCESS",
+  "duracion_total_s": 714.3,
+  "etapas": [
+    {
+      "etapa": "e1_ingesta_inicial",
+      "job_hijo": "wind-01-ingesta-inicial",
+      "resultado": "SUCCESS",
+      "segundos": 131.6,
+      "run_id_hijo": 48345332776764,
+      "tareas": [
+        {
+          "tarea": "t00_setup",
+          "resultado": "SUCCESS",
+          "segundos": 27.4
+        },
+        {
+          "tarea": "t01_turbines",
+          "resultado": "SUCCESS",
+          "segundos": 27.4
+        },
+        {
+          "tarea": "t01_nwp",
+          "resultado": "SUCCESS",
+          "segundos": 16.2
+        },
+        {
+          "tarea": "t01_scada",
+          "resultado": "SUCCESS",
+          "segundos": 16.0
+        },
+        {
+          "tarea": "t03_ref",
+          "resultado": "SUCCESS",
+          "segundos": 19.7
+        },
+        {
+          "tarea": "t02_scada",
+          "resultado": "SUCCESS",
+          "segundos": 20.4
+        }
+      ]
+    },
+    {
+      "etapa": "e2_documentos_ia",
+      "job_hijo": "wind-02-documentos-ia",
+      "resultado": "SUCCESS",
+      "segundos": 67.3,
+      "run_id_hijo": 183981452297244,
+      "tareas": [
+        {
+          "tarea": "t04_docs_ia",
+          "resultado": "SUCCESS",
+          "segundos": 64.5
+        }
+      ]
+    },
+    {
+      "etapa": "e3_gold",
+      "job_hijo": "wind-03-gold",
+      "resultado": "SUCCESS",
+      "segundos": 38.0,
+      "run_id_hijo": 512712578225934,
+      "tareas": [
+        {
+          "tarea": "t05_geo",
+          "resultado": "SUCCESS",
+          "segundos": 19.6
+        },
+        {
+          "tarea": "t06_fact",
+          "resultado": "SUCCESS",
+          "segundos": 14.9
+        }
+      ]
+    },
+    {
+      "etapa": "e4_calidad_inicial",
+      "job_hijo": "wind-07-calidad",
+      "resultado": "SUCCESS",
+      "segundos": 105.7,
+      "run_id_hijo": 640530391474067,
+      "tareas": [
+        {
+          "tarea": "t08_calidad",
+          "resultado": "SUCCESS",
+          "segundos": 103.0
+        }
+      ]
+    },
+    {
+      "etapa": "e5_validacion_inicial",
+      "job_hijo": "wind-06-validacion",
+      "resultado": "SUCCESS",
+      "segundos": 30.0,
+      "run_id_hijo": 476839019295107,
+      "tareas": [
+        {
+          "tarea": "t98_validacion",
+          "resultado": "SUCCESS",
+          "segundos": 27.1
+        }
+      ]
+    },
+    {
+      "etapa": "e6_ingesta_incremental",
+      "job_hijo": "wind-04-ingesta-incremental",
+      "resultado": "SUCCESS",
+      "segundos": 89.5,
+      "run_id_hijo": 311722103561732,
+      "tareas": [
+        {
+          "tarea": "t01_scada_inc",
+          "resultado": "SUCCESS",
+          "segundos": 20.5
+        },
+        {
+          "tarea": "t01_nwp_inc",
+          "resultado": "SUCCESS",
+          "segundos": 14.8
+        },
+        {
+          "tarea": "t03_ref_inc",
+          "resultado": "SUCCESS",
+          "segundos": 13.5
+        },
+        {
+          "tarea": "t02_scada_inc",
+          "resultado": "SUCCESS",
+          "segundos": 20.0
+        },
+        {
+          "tarea": "t02_scada_inc_repetida",
+          "resultado": "SUCCESS",
+          "segundos": 17.8
+        }
+      ]
+    },
+    {
+      "etapa": "e7_gold_incremental",
+      "job_hijo": "wind-03-gold",
+      "resultado": "SUCCESS",
+      "segundos": 33.5,
+      "run_id_hijo": 792308149101438,
+      "tareas": [
+        {
+          "tarea": "t05_geo",
+          "resultado": "SUCCESS",
+          "segundos": 17.2
+        },
+        {
+          "tarea": "t06_fact",
+          "resultado": "SUCCESS",
+          "segundos": 13.8
+        }
+      ]
+    },
+    {
+      "etapa": "e8_calidad_final",
+      "job_hijo": "wind-07-calidad",
+      "resultado": "SUCCESS",
+      "segundos": 105.3,
+      "run_id_hijo": 827609198612172,
+      "tareas": [
+        {
+          "tarea": "t08_calidad",
+          "resultado": "SUCCESS",
+          "segundos": 102.3
+        }
+      ]
+    },
+    {
+      "etapa": "e9_pronostico",
+      "job_hijo": "wind-05-pronostico",
+      "resultado": "SUCCESS",
+      "segundos": 81.4,
+      "run_id_hijo": 597627483477589,
+      "tareas": [
+        {
+          "tarea": "t07_pronostico",
+          "resultado": "SUCCESS",
+          "segundos": 78.2
+        }
+      ]
+    },
+    {
+      "etapa": "e10_validacion_final",
+      "job_hijo": "wind-06-validacion",
+      "resultado": "SUCCESS",
+      "segundos": 29.4,
+      "run_id_hijo": 42945895868300,
+      "tareas": [
+        {
+          "tarea": "t98_validacion",
+          "resultado": "SUCCESS",
+          "segundos": 26.8
+        }
+      ]
+    }
+  ],
+  "sha256_notebooks": {
+    "00_setup_catalog.py": "7e5cc2a8c0d7edf1",
+    "01_bronze_load.py": "1c32af9d628f0c68",
+    "02_silver_scada.py": "c0c0608fea21ab58",
+    "03_silver_turbines_nwp.py": "efd740beb46d2c04",
+    "04_docs_ai_extraction.py": "f1cb43545258ab9a",
+    "05_gold_geo.py": "73948c15a8ae192c",
+    "06_gold_fact_power.py": "e0b4fc99a631a5dc",
+    "07_ml_forecast.py": "9eb22474495fc3df",
+    "08_calidad.py": "86a1f77958e3906a",
+    "98_validacion.py": "7e42a5da3e3cd8ed",
+    "99_reset_demo.py": "6fbccb115281a2c0",
+    "esperado.py": "033bfe550f8874c7",
+    "run_all.py": "37453714874ed2c4",
+    "utilities.py": "039ec332f979faf5"
+  }
+}

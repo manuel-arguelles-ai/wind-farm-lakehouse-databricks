@@ -1,0 +1,26 @@
+{
+  "type": "Binary",
+  "linkedServiceName": {
+    "referenceName": "ls_adls",
+    "type": "LinkedServiceReference"
+  },
+  "parameters": {
+    "rel": {
+      "type": "string"
+    }
+  },
+  "typeProperties": {
+    "location": {
+      "type": "AzureBlobFSLocation",
+      "fileSystem": "windlh",
+      "folderPath": {
+        "value": "@concat('landing/', substring(dataset().rel, 0, lastindexof(dataset().rel, '/')))",
+        "type": "Expression"
+      },
+      "fileName": {
+        "value": "@last(split(dataset().rel, '/'))",
+        "type": "Expression"
+      }
+    }
+  }
+}

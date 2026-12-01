@@ -1,0 +1,28 @@
+apiVersion: v3.0.0
+kind: DataContract
+id: windlh.gold.fact_power_hourly
+version: 1.0.0
+status: active
+name: Hechos de potencia por turbina-hora
+description: Tabla de consumo (KPIs, pronóstico, reconciliación). Se reconstruye completa en cada corrida, por eso se verifica con reglas y no con constraints de Delta.
+owner: Ingeniería de datos
+consumers: [gold.kpi_turbine_daily, gold.event_reconciliation, notebooks/07_ml_forecast]
+sla: {frecuencia: se reconstruye tras cada lote, latencia_maxima_horas: 24}
+table: gold.fact_power_hourly
+primary_key: [turbine_id, ts_utc]
+enforce_delta_constraints: false
+columns:
+  - {name: turbine_id, type: string, required: true, references: silver.turbines.turbine_id}
+  - {name: ts_utc, type: timestamp, required: true}
+  - {name: fecha, type: date, required: true}
+  - {name: power_kw, type: double, required: true, min: 0, max: 3450}
+  - {name: energia_kwh, type: double, required: true, min: 0, max: 3450, description: "0 cuando el sensor está congelado: esa lectura no es energía"}
+  - {name: sensor_congelado, type: boolean, required: true}
+  - {name: disponible, type: boolean, required: true}
+rules:
+  - name: sensor_congelado_no_aporta_energia
+    sql: "NOT sensor_congelado OR energia_kwh = 0"
+    pandas: "(~sensor_congelado) | (energia_kwh == 0)"
+  - name: energia_igual_potencia_si_el_sensor_es_valido
+    sql: "sensor_congelado OR energia_kwh = power_kw"
+    pandas: "sensor_congelado | (energia_kwh == power_kw)"

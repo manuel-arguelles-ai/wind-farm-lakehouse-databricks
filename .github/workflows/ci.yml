@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verificacion:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dependencias de prueba
+        run: pip install numpy pandas reportlab pytest pyyaml
+      - name: Pruebas (datos reproducibles + oráculo)
+        run: pytest -q
+      - name: El notebook de cifras esperadas está sincronizado con el oráculo
+        run: |
+          python tools/sincronizar_validacion.py
+          git diff --exit-code notebooks/esperado.py
+      - name: Los notebooks son Python válido
+        run: python -m py_compile notebooks/*.py

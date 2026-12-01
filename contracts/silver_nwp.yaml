@@ -1,0 +1,16 @@
+apiVersion: v3.0.0
+kind: DataContract
+id: windlh.silver.nwp
+version: 1.0.0
+status: active
+name: Pronóstico numérico del viento (NWP)
+description: Velocidad del viento pronosticada para el sitio, una fila por hora. Es la entrada principal del modelo de pronóstico.
+owner: Ingeniería de datos
+consumers: [notebooks/07_ml_forecast]
+sla: {frecuencia: lote incremental diario, latencia_maxima_horas: 24}
+table: silver.nwp
+primary_key: [ts_utc]
+enforce_delta_constraints: true
+columns:
+  - {name: ts_utc, type: timestamp, required: true}
+  - {name: nwp_wind_speed, type: double, required: true, min: 0, max: 60, description: m/s}

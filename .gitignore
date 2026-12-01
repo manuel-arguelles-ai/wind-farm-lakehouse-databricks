@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+.databricks/
+*.pyc
+.DS_Store
+data/verdad/scada_limpio.csv.gz

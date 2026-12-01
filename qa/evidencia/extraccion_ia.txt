@@ -1,0 +1,7 @@
+turbine_id 26 / 26
+fecha_inicio 26 / 26
+hora_inicio 26 / 26
+componente 26 / 26
+severidad 26 / 26
+horas_parada 26 / 26
+requiere_repuesto 26 / 26

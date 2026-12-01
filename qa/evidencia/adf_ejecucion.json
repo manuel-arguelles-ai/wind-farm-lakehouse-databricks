@@ -1,0 +1,14 @@
+{
+  "pipeline": "pl_wind_ingest",
+  "factory": "adf-windlh-cus-001",
+  "estado": "Succeeded",
+  "inicio": "2026-12-01T15:12:53.302140+00:00",
+  "fin": "2026-12-01T15:26:42.710623+00:00",
+  "duracion_s": 829.4,
+  "actividades": {
+    "copiar (archivos copiados)": 31,
+    "copiar_archivos (ForEach)": "Succeeded",
+    "ejecutar_job_databricks (job orquestador)": "Succeeded"
+  },
+  "job_orquestador_run_id": 1016727117686345
+}

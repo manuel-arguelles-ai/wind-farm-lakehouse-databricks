@@ -1,0 +1,298 @@
+# Databricks Asset Bundle: el pipeline como código, en dos niveles.
+#   - Un job hijo por etapa (ingesta inicial, ingesta incremental, documentos con IA, gold, calidad, pronóstico, validación):
+#     cada uno se puede programar, reintentar y dar permisos por separado.
+#   - Un job padre (wind-lakehouse-orchestrator) que los encadena con tareas «Run Job».
+#
+#   databricks bundle validate -t dev
+#   databricks bundle deploy   -t dev
+#   databricks bundle run      -t dev wind_lakehouse_orchestrator     # corre todo, de principio a fin
+#   databricks bundle run      -t dev wind_gold                       # o solo una etapa
+bundle:
+  name: wind-lakehouse
+
+# Cada entorno escribe en su propio catálogo: dev no toca prod.
+variables:
+  catalog:
+    description: Catálogo de Unity Catalog donde el pipeline lee y escribe
+    default: windlh
+  managed_location:
+    description: abfss:// del catálogo (vacío = almacenamiento por defecto del metastore)
+    default: ""
+  landing_url:
+    description: abfss:// del landing; si se informa, el Volume es externo y ADF escribe ahí
+    default: ""
+  alert_email:
+    description: A quién avisa Databricks cuando el orquestador falla (cada despliegue informa el suyo)
+    default: alertas@example.com
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: windlh_dev
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+
+resources:
+  jobs:
+    wind_ingesta_inicial:
+      name: wind-01-ingesta-inicial
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: managed_location
+          default: ${var.managed_location}
+        - name: landing_url
+          default: ${var.landing_url}
+      tasks:
+        - task_key: t00_setup
+          notebook_task:
+            notebook_path: ./notebooks/00_setup_catalog.py
+        - task_key: t01_turbines
+          depends_on:
+            - task_key: t00_setup
+          notebook_task:
+            notebook_path: ./notebooks/01_bronze_load.py
+            base_parameters:
+              source: turbines
+              load_mode: initial
+        - task_key: t01_nwp
+          depends_on:
+            - task_key: t01_turbines
+          notebook_task:
+            notebook_path: ./notebooks/01_bronze_load.py
+            base_parameters:
+              source: nwp
+              load_mode: initial
+        - task_key: t01_scada
+          depends_on:
+            - task_key: t01_nwp
+          notebook_task:
+            notebook_path: ./notebooks/01_bronze_load.py
+            base_parameters:
+              source: scada
+              load_mode: initial
+        - task_key: t03_ref
+          depends_on:
+            - task_key: t01_scada
+          notebook_task:
+            notebook_path: ./notebooks/03_silver_turbines_nwp.py
+            base_parameters:
+              load_mode: initial
+        - task_key: t02_scada
+          depends_on:
+            - task_key: t03_ref
+          notebook_task:
+            notebook_path: ./notebooks/02_silver_scada.py
+            base_parameters:
+              load_mode: initial
+
+    wind_documentos_ia:
+      name: wind-02-documentos-ia
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: managed_location
+          default: ${var.managed_location}
+        - name: landing_url
+          default: ${var.landing_url}
+      tasks:
+        - task_key: t04_docs_ia
+          notebook_task:
+            notebook_path: ./notebooks/04_docs_ai_extraction.py
+
+    wind_gold:
+      name: wind-03-gold
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: managed_location
+          default: ${var.managed_location}
+        - name: landing_url
+          default: ${var.landing_url}
+      tasks:
+        - task_key: t05_geo
+          notebook_task:
+            notebook_path: ./notebooks/05_gold_geo.py
+        - task_key: t06_fact
+          depends_on:
+            - task_key: t05_geo
+          notebook_task:
+            notebook_path: ./notebooks/06_gold_fact_power.py
+
+    wind_ingesta_incremental:
+      name: wind-04-ingesta-incremental
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: managed_location
+          default: ${var.managed_location}
+        - name: landing_url
+          default: ${var.landing_url}
+      tasks:
+        - task_key: t01_scada_inc
+          notebook_task:
+            notebook_path: ./notebooks/01_bronze_load.py
+            base_parameters:
+              source: scada
+              load_mode: incremental
+        - task_key: t01_nwp_inc
+          depends_on:
+            - task_key: t01_scada_inc
+          notebook_task:
+            notebook_path: ./notebooks/01_bronze_load.py
+            base_parameters:
+              source: nwp
+              load_mode: incremental
+        - task_key: t03_ref_inc
+          depends_on:
+            - task_key: t01_nwp_inc
+          notebook_task:
+            notebook_path: ./notebooks/03_silver_turbines_nwp.py
+            base_parameters:
+              load_mode: incremental
+        - task_key: t02_scada_inc
+          depends_on:
+            - task_key: t03_ref_inc
+          notebook_task:
+            notebook_path: ./notebooks/02_silver_scada.py
+            base_parameters:
+              load_mode: incremental
+        - task_key: t02_scada_inc_repetida
+          depends_on:
+            - task_key: t02_scada_inc
+          notebook_task:
+            notebook_path: ./notebooks/02_silver_scada.py
+            base_parameters:
+              load_mode: incremental
+
+    wind_pronostico:
+      name: wind-05-pronostico
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: managed_location
+          default: ${var.managed_location}
+        - name: landing_url
+          default: ${var.landing_url}
+      environments:
+        - environment_key: ml
+          spec:
+            environment_version: "4"
+            dependencies:
+              - scikit-learn
+      tasks:
+        - task_key: t07_pronostico
+          notebook_task:
+            notebook_path: ./notebooks/07_ml_forecast.py
+          environment_key: ml
+
+    wind_validacion:
+      name: wind-06-validacion
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: managed_location
+          default: ${var.managed_location}
+        - name: landing_url
+          default: ${var.landing_url}
+        - name: fase
+          default: tras_initial
+      tasks:
+        - task_key: t98_validacion
+          notebook_task:
+            notebook_path: ./notebooks/98_validacion.py
+            base_parameters:
+              fase: "{{job.parameters.fase}}"
+
+    wind_calidad:
+      name: wind-07-calidad
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: managed_location
+          default: ${var.managed_location}
+        - name: landing_url
+          default: ${var.landing_url}
+        - name: fase
+          default: tras_initial
+      tasks:
+        - task_key: t08_calidad
+          notebook_task:
+            notebook_path: ./notebooks/08_calidad.py
+            base_parameters:
+              fase: "{{job.parameters.fase}}"
+
+    wind_lakehouse_orchestrator:
+      name: wind-lakehouse-orchestrator
+      max_concurrent_runs: 1
+      email_notifications:
+        on_failure:
+          - ${var.alert_email}
+      tasks:
+        - task_key: e1_ingesta_inicial
+          run_job_task:
+            job_id: ${resources.jobs.wind_ingesta_inicial.id}
+        - task_key: e2_documentos_ia
+          depends_on:
+            - task_key: e1_ingesta_inicial
+          run_job_task:
+            job_id: ${resources.jobs.wind_documentos_ia.id}
+        - task_key: e3_gold
+          depends_on:
+            - task_key: e2_documentos_ia
+          run_job_task:
+            job_id: ${resources.jobs.wind_gold.id}
+        - task_key: e4_calidad_inicial
+          depends_on:
+            - task_key: e3_gold
+          run_job_task:
+            job_id: ${resources.jobs.wind_calidad.id}
+            job_parameters:
+              fase: tras_initial
+        - task_key: e5_validacion_inicial
+          depends_on:
+            - task_key: e4_calidad_inicial
+          run_job_task:
+            job_id: ${resources.jobs.wind_validacion.id}
+            job_parameters:
+              fase: tras_initial
+        - task_key: e6_ingesta_incremental
+          depends_on:
+            - task_key: e5_validacion_inicial
+          run_job_task:
+            job_id: ${resources.jobs.wind_ingesta_incremental.id}
+        - task_key: e7_gold_incremental
+          depends_on:
+            - task_key: e6_ingesta_incremental
+          run_job_task:
+            job_id: ${resources.jobs.wind_gold.id}
+        - task_key: e8_calidad_final
+          depends_on:
+            - task_key: e7_gold_incremental
+          run_job_task:
+            job_id: ${resources.jobs.wind_calidad.id}
+            job_parameters:
+              fase: tras_incremental
+        - task_key: e9_pronostico
+          depends_on:
+            - task_key: e8_calidad_final
+          run_job_task:
+            job_id: ${resources.jobs.wind_pronostico.id}
+        - task_key: e10_validacion_final
+          depends_on:
+            - task_key: e9_pronostico
+          run_job_task:
+            job_id: ${resources.jobs.wind_validacion.id}
+            job_parameters:
+              fase: tras_incremental

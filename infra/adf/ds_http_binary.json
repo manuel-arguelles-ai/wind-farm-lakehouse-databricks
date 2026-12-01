@@ -1,0 +1,21 @@
+{
+  "type": "Binary",
+  "linkedServiceName": {
+    "referenceName": "ls_http_github",
+    "type": "LinkedServiceReference"
+  },
+  "parameters": {
+    "rel": {
+      "type": "string"
+    }
+  },
+  "typeProperties": {
+    "location": {
+      "type": "HttpServerLocation",
+      "relativeUrl": {
+        "value": "@dataset().rel",
+        "type": "Expression"
+      }
+    }
+  }
+}

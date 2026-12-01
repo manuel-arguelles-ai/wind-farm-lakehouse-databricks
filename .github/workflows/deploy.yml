@@ -1,0 +1,38 @@
+name: despliegue
+
+# Despliega el job con Databricks Asset Bundles y ejecuta el pipeline completo.
+# Secretos del repositorio (service principal de Databricks): DATABRICKS_HOST, DATABRICKS_CLIENT_ID, DATABRICKS_CLIENT_SECRET
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["notebooks/**", "databricks.yml"]
+
+permissions:
+  contents: read
+
+concurrency: despliegue
+
+jobs:
+  desplegar-y-ejecutar:
+    runs-on: ubuntu-latest
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+      DATABRICKS_BUNDLE_ENGINE: direct
+    steps:
+      - id: cred
+        run: |
+          if [ -z "$DATABRICKS_HOST" ] || [ -z "$DATABRICKS_CLIENT_ID" ] || [ -z "$DATABRICKS_CLIENT_SECRET" ]; then
+            echo "::notice::Faltan los secretos del service principal: el despliegue se omite."; echo "listo=no" >> "$GITHUB_OUTPUT"
+          else echo "listo=si" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.cred.outputs.listo == 'si'
+      - uses: databricks/setup-cli@a8fd94e7ec7c5693ddefb50bbc563832e236bb29  # v0.288.0
+        if: steps.cred.outputs.listo == 'si'
+      - if: steps.cred.outputs.listo == 'si'
+        run: |
+          databricks bundle validate -t prod
+          databricks bundle deploy -t prod
+          databricks bundle run -t prod wind_lakehouse_orchestrator

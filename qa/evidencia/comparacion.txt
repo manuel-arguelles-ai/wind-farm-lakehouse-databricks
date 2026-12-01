@@ -1,0 +1,86 @@
+== TRAS LA CARGA INICIAL: 32 comprobaciones, 0 fallos ==
+OK  bronze.scada filas acumuladas: esperado=51156 obtenido=51156
+OK  cuarentena · turbina_desconocida: esperado=272 obtenido=272
+OK  cuarentena · potencia_imposible: esperado=250 obtenido=250
+OK  cuarentena · potencia_nula: esperado=209 obtenido=209
+OK  duplicados exactos eliminados: esperado=756 obtenido=756
+OK  silver.scada filas: esperado=49669 obtenido=49669
+OK  viento faltante: esperado=394 obtenido=394
+OK  sensor congelado (filas): esperado=14 obtenido=14
+OK  energía MWh: esperado=78805.4 obtenido=78805.37200000072
+OK  factor de capacidad %: esperado=46.0 obtenido=46.001685251423645
+OK  disponibilidad %: esperado=99.19 obtenido=99.18700
+OK  horas en mantenimiento (SCADA): esperado=404 obtenido=404
+OK  eventos conciliados informe ↔ SCADA: esperado=21 obtenido=21
+OK  turbinas en el maestro: esperado=20 obtenido=20
+OK  informes procesados: esperado=26 obtenido=26
+OK  extracción IA · turbine_id ≥ 90 %: esperado=1 obtenido=1
+OK  extracción IA · fecha_inicio ≥ 90 %: esperado=1 obtenido=1
+OK  extracción IA · hora_inicio ≥ 90 %: esperado=1 obtenido=1
+OK  extracción IA · componente ≥ 90 %: esperado=1 obtenido=1
+OK  extracción IA · severidad ≥ 90 %: esperado=1 obtenido=1
+OK  extracción IA · horas_parada ≥ 90 %: esperado=1 obtenido=1
+OK  extracción IA · requiere_repuesto ≥ 90 %: esperado=1 obtenido=1
+OK  contratos · 4 contratos evaluados: esperado=4 obtenido=4
+OK  contratos · reglas con violaciones: esperado=0 obtenido=0
+OK  contratos · filas que violan alguna regla: esperado=0 obtenido=0
+OK  constraints de Delta activos en silver.scada (≥ 7): esperado=1 obtenido=1
+OK  constraint · una potencia negativa es rechazada por Delta: esperado=1 obtenido=1
+OK  constraint · la escritura rechazada no dejó filas: esperado=49669 obtenido=49669
+OK  perfilamiento · columnas perfiladas (6 de SCADA + 2 de NWP): esperado=8 obtenido=8
+OK  perfilamiento · detecta el centinela −9999 (mínimo de wind_speed): esperado=-9999 obtenido=-9999.0
+OK  perfilamiento · variantes crudas de status: esperado=9 obtenido=9
+OK  perfilamiento · valores de status normalizados: esperado=3 obtenido=3
+
+== TRAS LA CARGA INCREMENTAL: 51 comprobaciones, 0 fallos ==
+OK  bronze.scada filas acumuladas: esperado=58484 obtenido=58484
+OK  cuarentena · turbina_desconocida: esperado=34 obtenido=34
+OK  cuarentena · potencia_nula: esperado=33 obtenido=33
+OK  cuarentena · potencia_imposible: esperado=30 obtenido=30
+OK  MERGE incremental · insertadas (1.ª pasada): esperado=7104 obtenido=7104
+OK  MERGE incremental · actualizadas (1.ª pasada): esperado=19 obtenido=19
+OK  MERGE idempotente · insertadas (2.ª pasada): esperado=0 obtenido=0
+OK  MERGE idempotente · actualizadas (2.ª pasada): esperado=0 obtenido=0
+OK  lotes del MERGE registrados (≥ 2): esperado=1 obtenido=1
+OK  silver.scada filas: esperado=56773 obtenido=56773
+OK  viento faltante: esperado=456 obtenido=456
+OK  sensor congelado (filas): esperado=14 obtenido=14
+OK  energía MWh: esperado=89054.1 obtenido=89054.13390000026
+OK  factor de capacidad %: esperado=45.48 obtenido=45.477884449660294
+OK  disponibilidad %: esperado=99.14 obtenido=99.13500
+OK  horas en mantenimiento (SCADA): esperado=491 obtenido=491
+OK  eventos conciliados informe ↔ SCADA: esperado=26 obtenido=26
+OK  turbinas en el maestro: esperado=20 obtenido=20
+OK  informes procesados: esperado=26 obtenido=26
+OK  extracción IA · turbine_id ≥ 90 %: esperado=1 obtenido=1
+OK  extracción IA · fecha_inicio ≥ 90 %: esperado=1 obtenido=1
+OK  extracción IA · hora_inicio ≥ 90 %: esperado=1 obtenido=1
+OK  extracción IA · componente ≥ 90 %: esperado=1 obtenido=1
+OK  extracción IA · severidad ≥ 90 %: esperado=1 obtenido=1
+OK  extracción IA · horas_parada ≥ 90 %: esperado=1 obtenido=1
+OK  extracción IA · requiere_repuesto ≥ 90 %: esperado=1 obtenido=1
+OK  contratos · 4 contratos evaluados: esperado=4 obtenido=4
+OK  contratos · reglas con violaciones: esperado=0 obtenido=0
+OK  contratos · filas que violan alguna regla: esperado=0 obtenido=0
+OK  constraints de Delta activos en silver.scada (≥ 7): esperado=1 obtenido=1
+OK  constraint · una potencia negativa es rechazada por Delta: esperado=1 obtenido=1
+OK  constraint · la escritura rechazada no dejó filas: esperado=56773 obtenido=56773
+OK  perfilamiento · columnas perfiladas (6 de SCADA + 2 de NWP): esperado=8 obtenido=8
+OK  perfilamiento · detecta el centinela −9999 (mínimo de wind_speed): esperado=-9999 obtenido=-9999.0
+OK  perfilamiento · variantes crudas de status: esperado=10 obtenido=10
+OK  perfilamiento · valores de status normalizados: esperado=4 obtenido=4
+OK  deriva · métricas evaluadas: esperado=1 obtenido=1
+OK  deriva · detecta STOP como valor nuevo de status: esperado=1 obtenido=1
+OK  deriva · es la única alerta (viento y potencia sin cambio relevante): esperado=1 obtenido=1
+OK  pronóstico: 4 ventanas de origen móvil: esperado=4 obtenido=4
+OK  pronóstico: MAE del modelo gana a persistencia (mejora ≥ 25 %): esperado=1 obtenido=1
+OK  pronóstico: RMSE del modelo gana a persistencia (mejora ≥ 25 %): esperado=1 obtenido=1
+OK  pronóstico: el modelo gana también al modelo físico (MAE): esperado=1 obtenido=1
+OK  pronóstico: ventaja sobre el físico distinguible de 0 (IC 95 %): esperado=1 obtenido=1
+OK  pronóstico: ventaja sobre persistencia distinguible de 0 (IC 95 %): esperado=1 obtenido=1
+OK  pronóstico: el modelo gana al físico en cada ventana: esperado=4 obtenido=4
+OK  pronóstico: nMAE < 15 % de la capacidad: esperado=1 obtenido=1
+OK  pronóstico: RMSE ≥ MAE en los tres métodos: esperado=3 obtenido=3
+OK  pronóstico: el IC del MAE contiene al MAE: esperado=1 obtenido=1
+OK  pronóstico: cubre horas con historial incompleto: esperado=1 obtenido=1
+OK  pronóstico: MAE por hora del día (24 horas): esperado=24 obtenido=24

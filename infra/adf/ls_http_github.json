@@ -1,0 +1,8 @@
+{
+  "type": "HttpServer",
+  "typeProperties": {
+    "url": "https://raw.githubusercontent.com/manuel-arguelles-ai/wind-farm-lakehouse-databricks/main/data/landing/",
+    "authenticationType": "Anonymous",
+    "enableServerCertificateValidation": true
+  }
+}

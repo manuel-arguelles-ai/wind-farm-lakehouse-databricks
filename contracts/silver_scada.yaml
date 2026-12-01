@@ -1,0 +1,29 @@
+# Contrato de datos · silver.scada  (subconjunto del estándar Open Data Contract Standard, ODCS v3)
+apiVersion: v3.0.0
+kind: DataContract
+id: windlh.silver.scada
+version: 1.0.0
+status: active
+name: SCADA horario limpio
+description: Una fila por aerogenerador y hora, ya limpia. Lo que no cumple las reglas de limpieza va a silver.scada_quarantine con su motivo.
+owner: Ingeniería de datos
+consumers: [gold.fact_power_hourly, notebooks/07_ml_forecast]
+sla:
+  frecuencia: lote incremental diario
+  latencia_maxima_horas: 24
+  completitud: "las filas inválidas no se pierden: quedan en cuarentena con su motivo"
+table: silver.scada
+primary_key: [turbine_id, ts_utc]
+enforce_delta_constraints: true   # el motor de Delta rechaza escrituras que violen NOT NULL y CHECK
+columns:
+  - {name: turbine_id, type: string, required: true, references: silver.turbines.turbine_id}
+  - {name: ts_utc, type: timestamp, required: true}
+  - {name: wind_speed, type: double, min: 0, max: 60, description: "m/s; NULL cuando viento_faltante"}
+  - {name: wind_dir, type: double, min: 0, max: 360, description: grados}
+  - {name: power_kw, type: double, required: true, min: 0, max: 3450, description: "kW; nunca negativa (el autoconsumo en parada se corrige a 0)"}
+  - {name: status, type: string, required: true, allowed: [RUN, STOP, CURT, MAINT]}
+  - {name: viento_faltante, type: boolean, required: true}
+rules:
+  - name: viento_faltante_implica_nulo
+    sql: "NOT viento_faltante OR wind_speed IS NULL"
+    pandas: "(~viento_faltante) | wind_speed.isna()"

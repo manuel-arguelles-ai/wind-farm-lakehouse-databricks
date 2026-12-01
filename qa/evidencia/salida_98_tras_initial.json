@@ -1,0 +1,199 @@
+{
+  "fase": "tras_initial",
+  "comprobaciones": 32,
+  "fallos": 0,
+  "detalle": [
+    {
+      "nombre": "bronze.scada filas acumuladas",
+      "esperado": 51156,
+      "obtenido": 51156,
+      "ok": true
+    },
+    {
+      "nombre": "cuarentena · turbina_desconocida",
+      "esperado": 272,
+      "obtenido": 272,
+      "ok": true
+    },
+    {
+      "nombre": "cuarentena · potencia_imposible",
+      "esperado": 250,
+      "obtenido": 250,
+      "ok": true
+    },
+    {
+      "nombre": "cuarentena · potencia_nula",
+      "esperado": 209,
+      "obtenido": 209,
+      "ok": true
+    },
+    {
+      "nombre": "duplicados exactos eliminados",
+      "esperado": 756,
+      "obtenido": 756,
+      "ok": true
+    },
+    {
+      "nombre": "silver.scada filas",
+      "esperado": 49669,
+      "obtenido": 49669,
+      "ok": true
+    },
+    {
+      "nombre": "viento faltante",
+      "esperado": 394,
+      "obtenido": 394,
+      "ok": true
+    },
+    {
+      "nombre": "sensor congelado (filas)",
+      "esperado": 14,
+      "obtenido": 14,
+      "ok": true
+    },
+    {
+      "nombre": "energía MWh",
+      "esperado": 78805.4,
+      "obtenido": 78805.37200000072,
+      "ok": true
+    },
+    {
+      "nombre": "factor de capacidad %",
+      "esperado": 46.0,
+      "obtenido": 46.001685251423645,
+      "ok": true
+    },
+    {
+      "nombre": "disponibilidad %",
+      "esperado": 99.19,
+      "obtenido": "99.18700",
+      "ok": true
+    },
+    {
+      "nombre": "horas en mantenimiento (SCADA)",
+      "esperado": 404,
+      "obtenido": 404,
+      "ok": true
+    },
+    {
+      "nombre": "eventos conciliados informe ↔ SCADA",
+      "esperado": 21,
+      "obtenido": 21,
+      "ok": true
+    },
+    {
+      "nombre": "turbinas en el maestro",
+      "esperado": 20,
+      "obtenido": 20,
+      "ok": true
+    },
+    {
+      "nombre": "informes procesados",
+      "esperado": 26,
+      "obtenido": 26,
+      "ok": true
+    },
+    {
+      "nombre": "extracción IA · turbine_id ≥ 90 %",
+      "esperado": 1,
+      "obtenido": 1,
+      "ok": true
+    },
+    {
+      "nombre": "extracción IA · fecha_inicio ≥ 90 %",
+      "esperado": 1,
+      "obtenido": 1,
+      "ok": true
+    },
+    {
+      "nombre": "extracción IA · hora_inicio ≥ 90 %",
+      "esperado": 1,
+      "obtenido": 1,
+      "ok": true
+    },
+    {
+      "nombre": "extracción IA · componente ≥ 90 %",
+      "esperado": 1,
+      "obtenido": 1,
+      "ok": true
+    },
+    {
+      "nombre": "extracción IA · severidad ≥ 90 %",
+      "esperado": 1,
+      "obtenido": 1,
+      "ok": true
+    },
+    {
+      "nombre": "extracción IA · horas_parada ≥ 90 %",
+      "esperado": 1,
+      "obtenido": 1,
+      "ok": true
+    },
+    {
+      "nombre": "extracción IA · requiere_repuesto ≥ 90 %",
+      "esperado": 1,
+      "obtenido": 1,
+      "ok": true
+    },
+    {
+      "nombre": "contratos · 4 contratos evaluados",
+      "esperado": 4,
+      "obtenido": 4,
+      "ok": true
+    },
+    {
+      "nombre": "contratos · reglas con violaciones",
+      "esperado": 0,
+      "obtenido": 0,
+      "ok": true
+    },
+    {
+      "nombre": "contratos · filas que violan alguna regla",
+      "esperado": 0,
+      "obtenido": 0,
+      "ok": true
+    },
+    {
+      "nombre": "constraints de Delta activos en silver.scada (≥ 7)",
+      "esperado": 1,
+      "obtenido": 1,
+      "ok": true
+    },
+    {
+      "nombre": "constraint · una potencia negativa es rechazada por Delta",
+      "esperado": 1,
+      "obtenido": 1,
+      "ok": true
+    },
+    {
+      "nombre": "constraint · la escritura rechazada no dejó filas",
+      "esperado": 49669,
+      "obtenido": 49669,
+      "ok": true
+    },
+    {
+      "nombre": "perfilamiento · columnas perfiladas (6 de SCADA + 2 de NWP)",
+      "esperado": 8,
+      "obtenido": 8,
+      "ok": true
+    },
+    {
+      "nombre": "perfilamiento · detecta el centinela −9999 (mínimo de wind_speed)",
+      "esperado": -9999,
+      "obtenido": -9999.0,
+      "ok": true
+    },
+    {
+      "nombre": "perfilamiento · variantes crudas de status",
+      "esperado": 9,
+      "obtenido": 9,
+      "ok": true
+    },
+    {
+      "nombre": "perfilamiento · valores de status normalizados",
+      "esperado": 3,
+      "obtenido": 3,
+      "ok": true
+    }
+  ]
+}

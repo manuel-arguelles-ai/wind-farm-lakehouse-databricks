@@ -1,0 +1,128 @@
+{
+  "description": "Copia los archivos del sistema fuente (HTTP) al landing en ADLS Gen2 y dispara el job de Databricks (medallion + IA + pronóstico).",
+  "parameters": {
+    "archivos": {
+      "type": "array",
+      "defaultValue": [
+        "incremental/nwp/nwp_incremental.csv",
+        "incremental/scada/scada_incremental.csv",
+        "initial/nwp/nwp_initial.csv",
+        "initial/reports/EV-001_WTG-04.pdf",
+        "initial/reports/EV-002_WTG-15.pdf",
+        "initial/reports/EV-003_WTG-16.pdf",
+        "initial/reports/EV-004_WTG-17.pdf",
+        "initial/reports/EV-005_WTG-12.pdf",
+        "initial/reports/EV-006_WTG-14.pdf",
+        "initial/reports/EV-007_WTG-11.pdf",
+        "initial/reports/EV-008_WTG-03.pdf",
+        "initial/reports/EV-009_WTG-14.pdf",
+        "initial/reports/EV-010_WTG-04.pdf",
+        "initial/reports/EV-011_WTG-01.pdf",
+        "initial/reports/EV-012_WTG-06.pdf",
+        "initial/reports/EV-013_WTG-16.pdf",
+        "initial/reports/EV-014_WTG-13.pdf",
+        "initial/reports/EV-015_WTG-20.pdf",
+        "initial/reports/EV-016_WTG-13.pdf",
+        "initial/reports/EV-017_WTG-11.pdf",
+        "initial/reports/EV-018_WTG-07.pdf",
+        "initial/reports/EV-019_WTG-11.pdf",
+        "initial/reports/EV-020_WTG-17.pdf",
+        "initial/reports/EV-021_WTG-05.pdf",
+        "initial/reports/EV-022_WTG-17.pdf",
+        "initial/reports/EV-023_WTG-12.pdf",
+        "initial/reports/EV-024_WTG-20.pdf",
+        "initial/reports/EV-025_WTG-08.pdf",
+        "initial/reports/EV-026_WTG-20.pdf",
+        "initial/scada/scada_initial.csv",
+        "initial/turbines/turbines.csv"
+      ]
+    },
+    "job_id": {
+      "type": "string",
+      "defaultValue": "0"
+    }
+  },
+  "activities": [
+    {
+      "name": "copiar_archivos",
+      "type": "ForEach",
+      "typeProperties": {
+        "items": {
+          "value": "@pipeline().parameters.archivos",
+          "type": "Expression"
+        },
+        "isSequential": false,
+        "batchCount": 8,
+        "activities": [
+          {
+            "name": "copiar",
+            "type": "Copy",
+            "inputs": [
+              {
+                "referenceName": "ds_http_binary",
+                "type": "DatasetReference",
+                "parameters": {
+                  "rel": "@item()"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "referenceName": "ds_adls_binary",
+                "type": "DatasetReference",
+                "parameters": {
+                  "rel": "@item()"
+                }
+              }
+            ],
+            "typeProperties": {
+              "source": {
+                "type": "BinarySource",
+                "storeSettings": {
+                  "type": "HttpReadSettings",
+                  "requestMethod": "GET"
+                }
+              },
+              "sink": {
+                "type": "BinarySink",
+                "storeSettings": {
+                  "type": "AzureBlobFSWriteSettings"
+                }
+              }
+            },
+            "policy": {
+              "retry": 2,
+              "retryIntervalInSeconds": 15,
+              "timeout": "0.00:10:00"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "ejecutar_job_databricks",
+      "type": "DatabricksJob",
+      "dependsOn": [
+        {
+          "activity": "copiar_archivos",
+          "dependencyConditions": [
+            "Succeeded"
+          ]
+        }
+      ],
+      "linkedServiceName": {
+        "referenceName": "ls_databricks",
+        "type": "LinkedServiceReference"
+      },
+      "typeProperties": {
+        "jobId": {
+          "value": "@pipeline().parameters.job_id",
+          "type": "Expression"
+        }
+      },
+      "policy": {
+        "timeout": "0.02:00:00"
+      }
+    }
+  ]
+}

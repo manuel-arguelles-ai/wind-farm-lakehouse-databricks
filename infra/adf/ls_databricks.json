@@ -1,0 +1,8 @@
+{
+  "type": "AzureDatabricks",
+  "typeProperties": {
+    "domain": "https://adb-<id>.<n>.azuredatabricks.net",
+    "authentication": "MSI",
+    "workspaceResourceId": "/subscriptions/<sub>/resourceGroups/<rg>/providers/Microsoft.Databricks/workspaces/<workspace>"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "turbinas": 20,
+  "eventos_informes": 26,
+  "tras_initial": {
+    "bronze_scada_filas": 51156,
+    "duplicados_exactos": 756,
+    "cuarentena": {
+      "turbina_desconocida": 272,
+      "potencia_imposible": 250,
+      "potencia_nula": 209
+    },
+    "silver_scada_filas": 49669,
+    "filas_viento_faltante": 394,
+    "filas_sensor_congelado": 14,
+    "energia_mwh": 78805.4,
+    "factor_capacidad_pct": 46.0,
+    "disponibilidad_pct": 99.19,
+    "horas_mant": 404,
+    "eventos_conciliados": 21
+  },
+  "tras_incremental": {
+    "bronze_scada_filas": 58484,
+    "lote_filas": 7328,
+    "duplicados_exactos_lote": 108,
+    "cuarentena_lote": {
+      "turbina_desconocida": 34,
+      "potencia_nula": 33,
+      "potencia_imposible": 30
+    },
+    "merge_insertadas": 7104,
+    "merge_actualizadas": 19,
+    "silver_scada_filas": 56773,
+    "filas_viento_faltante": 456,
+    "filas_sensor_congelado": 14,
+    "energia_mwh": 89054.1,
+    "factor_capacidad_pct": 45.48,
+    "disponibilidad_pct": 99.14,
+    "horas_mant": 491,
+    "eventos_conciliados": 26
+  }
+}

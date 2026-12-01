@@ -1,0 +1,22 @@
+apiVersion: v3.0.0
+kind: DataContract
+id: windlh.silver.turbines
+version: 1.0.0
+status: active
+name: Maestro de aerogeneradores
+description: Un registro por turbina. Es la referencia de integridad de todo el modelo (silver.scada apunta a esta tabla).
+owner: Ingeniería de datos
+consumers: [silver.scada, gold.dim_turbine]
+sla: {frecuencia: solo en la carga inicial}
+table: silver.turbines
+primary_key: [turbine_id]
+enforce_delta_constraints: true
+columns:
+  - {name: turbine_id, type: string, required: true}
+  - {name: model, type: string, required: true}
+  - {name: rated_kw, type: double, required: true, min: 1, max: 20000}
+  - {name: hub_height_m, type: int, required: true, min: 20, max: 250}
+  - {name: lat, type: double, required: true, min: -90, max: 90}
+  - {name: lon, type: double, required: true, min: -180, max: 180}
+  - {name: row_from_coast, type: int, required: true, min: 0, max: 20}
+  - {name: commissioned, type: date, required: true}

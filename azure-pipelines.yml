@@ -1,0 +1,43 @@
+# Equivalente en Azure DevOps del flujo de GitHub Actions: valida, prueba y despliega el bundle.
+# Variables de pipeline (secretas): DATABRICKS_HOST, DATABRICKS_CLIENT_ID, DATABRICKS_CLIENT_SECRET
+trigger:
+  branches: { include: [main] }
+  paths: { include: [notebooks, databricks.yml, qa, data] }
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: Verificar
+    jobs:
+      - job: pruebas
+        steps:
+          - task: UsePythonVersion@0
+            inputs: { versionSpec: "3.12" }
+          - script: pip install numpy pandas reportlab pytest pyyaml && pytest -q
+            displayName: Pruebas (datos reproducibles + oráculo)
+          - script: python tools/sincronizar_validacion.py && git diff --exit-code notebooks/esperado.py
+            displayName: Cifras esperadas sincronizadas
+  - stage: Desplegar
+    dependsOn: Verificar
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: databricks
+        environment: produccion          # aprobación manual configurable en el entorno
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - script: curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
+                  displayName: Instalar Databricks CLI
+                - script: |
+                    databricks bundle validate -t prod
+                    databricks bundle deploy -t prod
+                    databricks bundle run -t prod wind_lakehouse_orchestrator
+                  displayName: Validar, desplegar y ejecutar
+                  env:
+                    DATABRICKS_HOST: $(DATABRICKS_HOST)
+                    DATABRICKS_CLIENT_ID: $(DATABRICKS_CLIENT_ID)
+                    DATABRICKS_CLIENT_SECRET: $(DATABRICKS_CLIENT_SECRET)
+                    DATABRICKS_BUNDLE_ENGINE: direct

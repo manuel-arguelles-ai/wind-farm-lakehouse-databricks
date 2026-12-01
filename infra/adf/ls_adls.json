@@ -1,0 +1,6 @@
+{
+  "type": "AzureBlobFS",
+  "typeProperties": {
+    "url": "https://<cuenta-adls>.dfs.core.windows.net"
+  }
+}
